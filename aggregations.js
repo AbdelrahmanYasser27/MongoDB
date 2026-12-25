@@ -43,3 +43,56 @@ printjson(
         { $sort: { totalRevenue: -1 } }
     ]).toArray()
 );
+
+// 9- Top-Selling Products: rank products by total quantity sold (cancelled orders excluded).
+print("--- 9. Top-Selling Products ---");
+printjson(
+    online_store.orders.aggregate([
+        { $match: { status: { $ne: "Cancelled" } } },
+        { $unwind: "$items" },
+        { $group: {
+            _id: "$items.productId",
+            productName: { $first: "$items.productName" },
+            totalQuantitySold: { $sum: "$items.quantity" },
+            totalRevenue: { $sum: { $multiply: ["$items.unitPrice", "$items.quantity"] } }
+        } },
+        { $project: {
+            _id: 0,
+            productId: "$_id",
+            productName: 1,
+            totalQuantitySold: 1,
+            totalRevenue: 1
+        } },
+        { $sort: { totalQuantitySold: -1, totalRevenue: -1 } }
+    ]).toArray()
+);
+
+// 10- Customer Spending: total amount spent and number of orders per customer (cancelled orders excluded).
+print("--- 10. Customer Spending ---");
+printjson(
+    online_store.orders.aggregate([
+        { $match: { status: { $ne: "Cancelled" } } },
+        { $addFields: {
+            orderTotal: { $sum: { $map: {
+                input: "$items",
+                as: "item",
+                in: { $multiply: ["$$item.unitPrice", "$$item.quantity"] }
+            } } }
+        } },
+        { $group: {
+            _id: "$customerId",
+            numberOfOrders: { $sum: 1 },
+            totalSpent: { $sum: "$orderTotal" }
+        } },
+        { $lookup: { from: "customers", localField: "_id", foreignField: "_id", as: "customer" } },
+        { $unwind: "$customer" },
+        { $project: {
+            _id: 0,
+            customerId: "$_id",
+            customerName: "$customer.name",
+            numberOfOrders: 1,
+            totalSpent: 1
+        } },
+        { $sort: { totalSpent: -1 } }
+    ]).toArray()
+);

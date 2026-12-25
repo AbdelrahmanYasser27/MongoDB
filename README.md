@@ -105,6 +105,29 @@ Shows the units sold and revenue of each category.
 
 Revenue uses `items.unitPrice` (the price at purchase time), not the current product price.
 
+
+### Aggregation 9 – Top-Selling Products
+
+Ranks products by total quantity sold, with revenue as a tie-breaker.
+
+1. `$match` – excludes `Cancelled` orders, since they are not completed sales. `Pending` and `Shipped` orders are counted.
+2. `$unwind` – creates one document per order item.
+3. `$group` – groups by `items.productId`, keeping the product name with `$first`, summing `items.quantity` as `totalQuantitySold`, and summing `unitPrice * quantity` as `totalRevenue`.
+4. `$project` – hides `_id` and returns `productId`, `productName`, `totalQuantitySold` and `totalRevenue`.
+5. `$sort` – highest `totalQuantitySold` first, then highest `totalRevenue`.
+
+### Aggregation 10 – Customer Spending
+
+Shows the number of orders and total amount spent for each customer.
+
+1. `$match` – excludes `Cancelled` orders.
+2. `$addFields` – computes `orderTotal` for each order as the sum of `unitPrice * quantity` across its `items` (using `$map`).
+3. `$group` – groups by `customerId`, counting orders with `$sum: 1` and summing `orderTotal` into `totalSpent`.
+4. `$lookup` + `$unwind` – joins with `customers` to get the customer's name.
+5. `$project` – hides `_id` and returns `customerId`, `customerName`, `numberOfOrders` and `totalSpent`.
+6. `$sort` – highest `totalSpent` first.
+
+
 ## 5. Additional collections and assumptions
 
 - No extra collections were added beyond the four required ones.
