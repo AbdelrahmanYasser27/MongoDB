@@ -75,6 +75,36 @@ Design decisions:
 2. `categoryId` must be an `ObjectId`, which the validator checks.
 3. `insert_data.js` ends with a check that finds any product whose `categoryId` has no matching category and reports it.
 
+
+## 4. Aggregation pipelines
+
+All pipelines are in `aggregations.js` and run on the `orders` collection.
+
+### Aggregation 7 – Order Summary
+
+Lists every order with its customer, number of units and total amount.
+
+1. `$lookup` – joins each order with its customer from `customers`.
+2. `$unwind` – turns the `customer` array into a single object.
+3. `$project` – keeps the order id, customer name, date and status, and computes `totalItems` (sum of quantities) and `totalAmount` (sum of `unitPrice * quantity`, using `$map`).
+4. `$sort` – orders the result by `orderDate`, oldest first.
+
+All statuses are included, because the status is shown on each row.
+
+### Aggregation 8 – Sales per Category
+
+Shows the units sold and revenue of each category.
+
+1. `$match` – excludes `Cancelled` orders, since they are not sales. `Pending` and `Shipped` orders are counted.
+2. `$unwind` – creates one document per order item.
+3. `$lookup` + `$unwind` – gets the product of each item from `products`.
+4. `$lookup` + `$unwind` – gets the category of that product from `categories`.
+5. `$group` – groups by category, summing `quantity` and `unitPrice * quantity`.
+6. `$project` – keeps the category name, units sold and revenue.
+7. `$sort` – highest revenue first.
+
+Revenue uses `items.unitPrice` (the price at purchase time), not the current product price.
+
 ## 5. Additional collections and assumptions
 
 - No extra collections were added beyond the four required ones.
