@@ -1,6 +1,18 @@
 const online_store = db.getSiblingDB("online_store");
+
+// Create the collection if it does not exist, otherwise update its validator.
+function ensureCollection(name, options) {
+    if (online_store.getCollectionInfos({ name: name }).length === 0) {
+        online_store.createCollection(name, options);
+        print(`- ${name}: collection created.`);
+    } else {
+        online_store.runCommand(Object.assign({ collMod: name }, options));
+        print(`- ${name}: collection already exists, validator updated.`);
+    }
+}
+
 //create Collection 
-online_store.createCollection("customers",{
+ensureCollection("customers",{
     validator:{
         $jsonSchema:{
             bsonType:"object",
@@ -15,7 +27,7 @@ online_store.createCollection("customers",{
     }
 });
 
-online_store.createCollection("categories",{
+ensureCollection("categories",{
     validator:{
         $jsonSchema:{
             bsonType:"object",
@@ -28,7 +40,7 @@ online_store.createCollection("categories",{
     }
 });
 
-online_store.createCollection("products",{
+ensureCollection("products",{
     validator:{
         $jsonSchema:{
             bsonType:"object",
@@ -46,7 +58,7 @@ online_store.createCollection("products",{
 });
 
 
-online_store.createCollection("orders",{
+ensureCollection("orders",{
     validator:{
         $jsonSchema:{
             bsonType:"object",

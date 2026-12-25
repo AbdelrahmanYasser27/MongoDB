@@ -19,7 +19,7 @@ printjson(
 );
 
 //4. Update the stock quantity of a product.
-print("--- 4. Update stock of Laptop Pro (15 to 8) ---");
+print("--- 4. Update stock of Laptop Pro (10 to 8) ---");
 printjson(
     online_store.products.updateOne({_id: ObjectId("D00000000000000000000002")}, {$set: {stock: NumberInt(8)}})
 );
@@ -52,6 +52,6 @@ printjson(
 //6- Find products whose price is within a given range. (500 - 1000)
 print("\n--- 6. Products with price between 500 and 1000 ---");
 printjson(
-    online_store.products.find({price:{$gte:400, $lte: 1000}},{name:1, price:1}).sort({price: 1}).toArray()
+    online_store.products.find({price:{$gte:500, $lte: 1000}},{name:1, price:1}).sort({price: 1}).toArray()
 );
 

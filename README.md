@@ -11,6 +11,7 @@ mongosh insert_data.js
 mongosh queries.js
 mongosh aggregations.js
 ```
+All scripts are safe to re-run: `create_indexes.js` keeps existing collections and updates their validators instead of failing, and `insert_data.js` inserts only missing documents (matched by `_id`, or by `customerId` + `orderDate` for orders), so existing data is preserved and new sample records can be appended safely. note that running 'queries.js' again leaves the data in the same state.
 
 ## 1. Database schema and design decisions
 
